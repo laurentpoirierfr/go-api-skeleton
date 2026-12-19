@@ -1,7 +1,9 @@
 # go-api-skeleton : tâches courantes. « make help » les liste.
 GOLANGCI_IMAGE := docker.io/golangci/golangci-lint:v2.15.0
-# Podman sans root : keep-id garde l'identité de l'utilisateur dans le conteneur.
-CONTAINER_USER := $(if $(shell docker --version 2>/dev/null | grep -i podman),--userns=keep-id,--user $(shell id -u):$(shell id -g))
+# Podman sans root : keep-id fait correspondre l'identité de l'utilisateur
+# dans le conteneur, et --user la fait utiliser ; sans lui, l'image tourne en
+# root et un fichier nouveau appartient à l'uid 100000 de l'hôte.
+CONTAINER_USER := $(if $(shell docker --version 2>/dev/null | grep -i podman),--userns=keep-id) --user $(shell id -u):$(shell id -g)
 
 .PHONY: e2e up-apps help build test check lint vuln cover clean up down run-api run-worker images generate openapi diagrams config-reference
 
